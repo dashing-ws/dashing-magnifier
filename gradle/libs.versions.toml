@@ -1,11 +1,11 @@
 [versions]
-agp = "8.7.3"
-kotlin = "2.1.0"
-compose-bom = "2024.12.01"
-camerax = "1.4.1"
-activity-compose = "1.9.3"
-lifecycle = "2.8.7"
-core-ktx = "1.15.0"
+agp = "9.3.1"
+kotlin = "2.4.10"
+compose-bom = "2026.06.01"
+camerax = "1.6.1"
+activity-compose = "1.13.0"
+lifecycle = "2.11.0"
+core-ktx = "1.19.0"
 glance = "1.1.1"
 
 [libraries]
@@ -37,6 +37,6 @@ glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", versi
 glance-material3 = { group = "androidx.glance", name = "glance-material3", version.ref = "glance" }
 
 [plugins]
+# AGP 9 has built-in Kotlin support, so org.jetbrains.kotlin.android is no longer applied.
 android-application = { id = "com.android.application", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
