@@ -22,10 +22,15 @@ android {
 
     defaultConfig {
         applicationId = "com.dashingmagnifier.app"
-        minSdk = 34
+
+        // API 35 (Android 15) is the floor where the framework itself enforces edge-to-edge
+        // for targetSdk 35+. That lets MainActivity skip enableEdgeToEdge(), whose internals
+        // pull six APIs deprecated in API 35 into the DEX (Play flags them). On API 34 there
+        // is no non-deprecated way to go edge-to-edge, so 35 is the floor.
+        minSdk = 35
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
     }
 
     signingConfigs {
@@ -69,6 +74,19 @@ android {
 }
 
 dependencies {
+    // Transitive-only version bumps. androidx.camera:camera-view 1.6.1 still declares
+    // appcompat 1.1.0, which drags in fragment 1.1.0 (2019). Play flags that as an
+    // outdated SDK. Constraints raise the resolved versions without making either
+    // library part of this module's own dependency surface.
+    constraints {
+        implementation(libs.appcompat) {
+            because("camera-view 1.6.1 resolves appcompat 1.1.0, the source of fragment 1.1.0")
+        }
+        implementation(libs.fragment) {
+            because("Play Console: outdated SDK version of androidx.fragment:fragment")
+        }
+    }
+
     // Compose BOM
     val composeBom = platform(libs.compose.bom)
     implementation(composeBom)

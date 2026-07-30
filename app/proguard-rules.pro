@@ -1,5 +1,11 @@
-# CameraX
--keep class androidx.camera.** { *; }
+# CameraX needs no keep rules here. Its modules ship their own consumer rules —
+# camera-core/camera-camera2 keep exactly what reflection requires (Quirk subclasses
+# and friends), and camera-view/-lifecycle/-video/-camera2-pipe ship deliberately
+# empty rules stating the library is safe to shrink.
+#
+# A blanket `-keep class androidx.camera.** { *; }` used to live here. It left 2609
+# CameraX classes unshrunk and unobfuscated, which is what Play's "Improve your app's
+# memory and performance with R8 optimization" insight reports.
 
 # Room, reached transitively:
 #   glance-appwidget -> glance -> work-runtime 2.7.1 -> room-runtime 2.2.5
