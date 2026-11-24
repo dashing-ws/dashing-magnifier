@@ -69,6 +69,44 @@ LaunchedEffect(uiState.zoomRatio) {
 }
 ```
 
+### On-Screen Zoom
+
+The camera's zoom ratio does not say what the person sees. The same "1x" looks bigger on a large
+screen and smaller behind a wide lens. The slider and its label use on-screen zoom:
+
+```
+on-screen zoom = camera zoom ratio × screenZoomFactor
+screenZoomFactor = (focal length ÷ 100 mm) × (screen mm per sensor mm)
+```
+
+`ScreenZoom.kt` reads the focal length and sensor size through `Camera2CameraInfo`, the preview
+stream shape from `Preview.resolutionInfo`, and the screen density from `DisplayMetrics.xdpi`.
+100 mm is the reference distance from lens to page (`REFERENCE_DISTANCE_MM`). The phone cannot
+measure that distance, so the label is exact only there. If the phone does not report its lens
+data the factor stays 1.0.
+
+The ViewModel and the saved preference still hold the camera zoom ratio. `CameraScreen` converts
+at the slider.
+
+### Slider Scale
+
+`ZoomSlider` works in track position (0..1) and `ZoomScale` converts it to on-screen zoom and back.
+
+```
+ln(zoom / base) = span · (a·t + (1 − a)·t⁴)
+```
+
+`a` is solved so that `COMFORT_ZOOM` (1.3x) sits at `COMFORT_POSITION` (50% of the track).
+With a 1x–10x range:
+
+| Track | 0% | 20% | 40% | 50% | 60% | 70% | 80% | 90% | 100% |
+|-------|----|-----|-----|-----|-----|-----|-----|-----|------|
+| Zoom | 1.0 | 1.06 | 1.17 | 1.3 | 1.5 | 2.0 | 2.9 | 4.8 | 10 |
+
+Going from 1.2x to 1.4x takes 12% of the track (2% on a linear track). Zoom below life size
+(a wide lens, a small screen) gets at most the first 10% of the track. To tune the feel, change
+the `COMFORT_*` constants in `ZoomScale.kt`.
+
 ### Pinch-to-Zoom
 
 ```kotlin
@@ -88,11 +126,11 @@ On bind, the camera's zoom range is read and stored:
 val zoomState = cam.cameraInfo.zoomState.value
 viewModel.setZoomRange(
     zoomState.minZoomRatio,
-    zoomState.maxZoomRatio.coerceAtMost(10f),
+    zoomState.maxZoomRatio,
 )
 ```
 
-The max is capped at 10x to keep the slider usable.
+The ViewModel caps the top at 10x on-screen zoom (`MAX_SCREEN_ZOOM`).
 
 ## Torch
 

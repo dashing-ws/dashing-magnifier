@@ -193,6 +193,14 @@ require it to) without opting the app in to new runtime behavior.
 • No functional changes
 ```
 
+### Release notes for 1.1.0
+
+```
+• New zoom slider: the reading zoom now sits in the middle of the slider, so small changes are easy
+• The zoom number now shows how big things look on your screen, and it means the same on every phone
+• The slider still goes up to 10×
+```
+
 ---
 
 ## Checklist

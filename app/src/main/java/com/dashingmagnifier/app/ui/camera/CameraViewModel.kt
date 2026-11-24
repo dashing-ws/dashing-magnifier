@@ -14,6 +14,8 @@ data class CameraUiState(
     val zoomRatio: Float = 1f,
     val minZoomRatio: Float = 1f,
     val maxZoomRatio: Float = 10f,
+    /** On-screen zoom at camera zoom ratio 1.0 on this phone. See ScreenZoom.kt. */
+    val screenZoomFactor: Float = 1f,
     val exposureCompensation: Int = 0,
     val minExposureCompensation: Int = -12,
     val maxExposureCompensation: Int = 12,
@@ -33,7 +35,13 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
         const val KEY_TORCH = "torch_on"
         const val KEY_LENS_FACING = "lens_facing"
         const val KEY_FOCUS_LOCKED = "focus_locked"
+
+        /** The slider stops at this on-screen zoom, or earlier if the camera cannot reach it. */
+        const val MAX_SCREEN_ZOOM = 10f
     }
+
+    /** The camera's own top zoom ratio, before the on-screen cap. */
+    private var cameraMaxZoomRatio = 10f
 
     private val prefs = application.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
@@ -64,14 +72,24 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
         persist()
     }
 
+    /** The zoom ratios the bound camera can do. */
     fun setZoomRange(min: Float, max: Float) {
-        _uiState.update {
-            it.copy(
-                minZoomRatio = min,
-                maxZoomRatio = max,
-                zoomRatio = it.zoomRatio.coerceIn(min, max),
-            )
-        }
+        cameraMaxZoomRatio = max
+        _uiState.update { it.withZoomLimits(min, it.screenZoomFactor) }
+    }
+
+    fun setScreenZoomFactor(factor: Float) {
+        _uiState.update { it.withZoomLimits(it.minZoomRatio, factor) }
+    }
+
+    private fun CameraUiState.withZoomLimits(min: Float, factor: Float): CameraUiState {
+        val max = cameraMaxZoomRatio.coerceAtMost(MAX_SCREEN_ZOOM / factor).coerceAtLeast(min)
+        return copy(
+            minZoomRatio = min,
+            maxZoomRatio = max,
+            screenZoomFactor = factor,
+            zoomRatio = zoomRatio.coerceIn(min, max),
+        )
     }
 
     fun setExposureCompensation(value: Int) {

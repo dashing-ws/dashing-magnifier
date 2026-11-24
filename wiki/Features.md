@@ -14,9 +14,16 @@ Two input methods:
 - **Slider** — Material 3 `Slider` at the bottom of the screen, displays current ratio (e.g. "3.5x")
 - **Pinch-to-zoom** — `detectTransformGestures` on the preview area
 
-The zoom range is read from the camera's `ZoomState` at bind time, capped at 10x.
+The slider and its label work in **on-screen zoom**: the size of a thing on the screen divided by its
+real size, with the page 10 cm from the lens. 1.0x means life size. The app works this out for each
+phone from the lens, the sensor and the screen (`ScreenZoom.kt`), so the slider feels the same on
+every phone. The slider stops at 10x on-screen, or earlier if the camera cannot reach it.
 
-**Files:** `ZoomSlider.kt`, `CameraScreen.kt`, `CameraViewModel.kt`
+The slider track is curved (`ZoomScale.kt`). People read just above life size, so 1.3x sits in the
+middle of the track and the second half covers the rest up to 10x.
+See [Camera Integration](Camera-Integration#slider-scale).
+
+**Files:** `ZoomSlider.kt`, `ZoomScale.kt`, `ScreenZoom.kt`, `CameraScreen.kt`, `CameraViewModel.kt`
 
 ### 3. Flashlight Toggle
 

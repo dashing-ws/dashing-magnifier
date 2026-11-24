@@ -29,8 +29,8 @@ android {
         // is no non-deprecated way to go edge-to-edge, so 35 is the floor.
         minSdk = 35
         targetSdk = 37
-        versionCode = 4
-        versionName = "1.0.3"
+        versionCode = 5
+        versionName = "1.1.0"
     }
 
     signingConfigs {

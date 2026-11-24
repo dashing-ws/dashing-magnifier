@@ -46,7 +46,8 @@ dashing-magnifier/
             │   │   └── Theme.kt         ← Dynamic color + dark/light schemes
             │   ├── camera/
             │   │   ├── CameraScreen.kt      ← Main screen composable
-            │   │   └── CameraViewModel.kt   ← UI state + actions
+            │   │   ├── CameraViewModel.kt   ← UI state + actions
+            │   │   └── ScreenZoom.kt        ← Camera zoom ratio → on-screen zoom
             │   ├── snapshot/
             │   │   └── SnapshotOverlay.kt   ← Frozen image viewer
             │   ├── filters/
@@ -56,6 +57,7 @@ dashing-magnifier/
             │       ├── CaptureButton.kt     ← FAB capture button
             │       ├── ToolbarButton.kt     ← Toggle + icon buttons
             │       ├── ZoomSlider.kt        ← Zoom control slider
+            │       ├── ZoomScale.kt         ← Track position ↔ zoom ratio curve
             │       └── BrightnessSlider.kt  ← Exposure control slider
             ├── util/
             │   └── MediaStoreHelper.kt  ← Save/share bitmap to gallery
@@ -79,7 +81,7 @@ dashing-magnifier/
 | Directory | Files | Purpose |
 |-----------|-------|---------|
 | `theme/` | `Color.kt`, `Type.kt`, `Theme.kt` | Material 3 theming with dynamic color support |
-| `camera/` | `CameraScreen.kt`, `CameraViewModel.kt` | Main camera view and all state management |
+| `camera/` | `CameraScreen.kt`, `CameraViewModel.kt`, `ScreenZoom.kt` | Main camera view and all state management |
 | `snapshot/` | `SnapshotOverlay.kt` | Full-screen frozen image with save/share/dismiss |
 | `filters/` | `FilterType.kt`, `FilterBottomSheet.kt` | Color filter definitions and selection UI |
 | `components/` | `CaptureButton.kt`, `ToolbarButton.kt`, `ZoomSlider.kt`, `BrightnessSlider.kt` | Reusable M3 controls |

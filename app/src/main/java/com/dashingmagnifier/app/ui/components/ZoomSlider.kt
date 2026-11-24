@@ -12,19 +12,27 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import java.util.Locale
 
+/**
+ * All zoom values are on-screen zoom (what the person sees), see ScreenZoom.kt.
+ * The caller converts to and from the camera's zoom ratio.
+ */
 @Composable
 fun ZoomSlider(
-    zoomRatio: Float,
+    zoom: Float,
     minZoom: Float,
     maxZoom: Float,
     onZoomChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // The track is not linear in zoom: see ZoomScale.
+    val scale = remember(minZoom, maxZoom) { ZoomScale(minZoom, maxZoom) }
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -38,9 +46,8 @@ fun ZoomSlider(
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Slider(
-            value = zoomRatio,
-            onValueChange = onZoomChange,
-            valueRange = minZoom..maxZoom,
+            value = scale.positionOf(zoom),
+            onValueChange = { position -> onZoomChange(scale.zoomAt(position)) },
             modifier = Modifier
                 .weight(1f)
                 .padding(horizontal = 8.dp),
@@ -51,7 +58,7 @@ fun ZoomSlider(
             ),
         )
         Text(
-            text = String.format(Locale.US, "%.1fx", zoomRatio),
+            text = String.format(Locale.US, "%.1fx", zoom),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

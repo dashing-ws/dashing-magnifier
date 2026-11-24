@@ -14,6 +14,7 @@ import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
+import androidx.camera.core.ResolutionInfo
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
@@ -50,8 +51,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
@@ -79,6 +82,8 @@ fun CameraScreen(
     var camera by remember { mutableStateOf<Camera?>(null) }
     var imageCapture by remember { mutableStateOf<ImageCapture?>(null) }
     var previewViewRef by remember { mutableStateOf<PreviewView?>(null) }
+    var previewStream by remember { mutableStateOf<ResolutionInfo?>(null) }
+    var previewSize by remember { mutableStateOf(IntSize.Zero) }
     val cameraExecutor = remember { Executors.newSingleThreadExecutor() }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -93,6 +98,14 @@ fun CameraScreen(
 
     LaunchedEffect(uiState.zoomRatio, camera) {
         camera?.cameraControl?.setZoomRatio(uiState.zoomRatio)
+    }
+
+    // The slider works in on-screen zoom. This is how this lens and this screen turn
+    // the camera's zoom ratio into it.
+    LaunchedEffect(camera, previewStream, previewSize) {
+        val cameraInfo = camera?.cameraInfo ?: return@LaunchedEffect
+        screenZoomFactor(cameraInfo, previewStream, previewSize, context.resources.displayMetrics)
+            ?.let { viewModel.setScreenZoomFactor(it) }
     }
 
     LaunchedEffect(uiState.isTorchOn, camera) {
@@ -163,12 +176,13 @@ fun CameraScreen(
                     lifecycleOwner, selector, preview, capture,
                 )
                 camera = cam
+                previewStream = preview.resolutionInfo
 
                 val zoomState = cam.cameraInfo.zoomState.value
                 if (zoomState != null) {
                     viewModel.setZoomRange(
                         zoomState.minZoomRatio,
-                        zoomState.maxZoomRatio.coerceAtMost(10f),
+                        zoomState.maxZoomRatio,
                     )
                 }
 
@@ -204,6 +218,7 @@ fun CameraScreen(
             },
             modifier = Modifier
                 .fillMaxSize()
+                .onSizeChanged { previewSize = it }
                 .pointerInput(uiState.isFocusLocked) {
                     if (!uiState.isFocusLocked) {
                         detectTapGestures { tapOffset ->
@@ -240,12 +255,13 @@ fun CameraScreen(
                 .padding(bottom = 16.dp),
         ) {
             Column {
+                val screenZoomFactor = uiState.screenZoomFactor
                 ZoomSlider(
-                    zoomRatio = uiState.zoomRatio,
-                    minZoom = uiState.minZoomRatio,
-                    maxZoom = uiState.maxZoomRatio,
-                    onZoomChange = { ratio ->
-                        viewModel.setZoomRatio(ratio)
+                    zoom = uiState.zoomRatio * screenZoomFactor,
+                    minZoom = uiState.minZoomRatio * screenZoomFactor,
+                    maxZoom = uiState.maxZoomRatio * screenZoomFactor,
+                    onZoomChange = { screenZoom ->
+                        viewModel.setZoomRatio(screenZoom / screenZoomFactor)
                         view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                     },
                 )
