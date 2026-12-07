@@ -201,6 +201,13 @@ require it to) without opting the app in to new runtime behavior.
 • The slider still goes up to 10×
 ```
 
+### Release notes for 1.2.0
+
+```
+• New Text button on a frozen picture: it opens Google Lens, where you can copy the words, translate them or hear them read aloud
+• Buttons on a frozen picture are easier to read on a light photo and fit on the screen with large text
+```
+
 ---
 
 ## Checklist

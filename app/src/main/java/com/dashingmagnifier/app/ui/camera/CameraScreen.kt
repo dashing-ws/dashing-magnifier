@@ -45,6 +45,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,8 +68,10 @@ import com.dashingmagnifier.app.ui.components.ToolbarIconButton
 import com.dashingmagnifier.app.ui.components.ToolbarToggleButton
 import com.dashingmagnifier.app.ui.components.ZoomSlider
 import com.dashingmagnifier.app.ui.snapshot.SnapshotOverlay
+import com.dashingmagnifier.app.util.GoogleLens
 import com.dashingmagnifier.app.util.MediaStoreHelper
 import java.util.concurrent.Executors
+import kotlinx.coroutines.launch
 
 @Composable
 fun CameraScreen(
@@ -78,6 +81,7 @@ fun CameraScreen(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val view = LocalView.current
+    val scope = rememberCoroutineScope()
 
     var camera by remember { mutableStateOf<Camera?>(null) }
     var imageCapture by remember { mutableStateOf<ImageCapture?>(null) }
@@ -142,6 +146,10 @@ fun CameraScreen(
             },
             onShare = {
                 MediaStoreHelper.shareBitmap(context, uiState.snapshotBitmap!!)
+            },
+            onFindText = {
+                val snapshot = uiState.snapshotBitmap!!
+                scope.launch { GoogleLens.open(context, snapshot) }
             },
         )
         return

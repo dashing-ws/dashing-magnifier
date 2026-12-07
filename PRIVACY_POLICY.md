@@ -1,6 +1,6 @@
 # Privacy Policy — Dashing Magnifier
 
-**Last updated:** April 19, 2025
+**Last updated:** December 7, 2026
 
 ## Overview
 
@@ -10,7 +10,11 @@ Dashing Magnifier ("the App") is a free, open-source magnifier utility for Andro
 
 The App requires access to your device's camera solely to provide live magnification functionality. Camera frames are processed entirely on-device in real time and are **never** recorded, stored, uploaded, or transmitted to any server.
 
-When you use the Capture feature, a snapshot is saved **locally** to your device's photo gallery (via Android MediaStore). This image never leaves your device unless you explicitly choose to share it using the system share sheet.
+When you use the Capture feature, a snapshot is saved **locally** to your device's photo gallery (via Android MediaStore). This image stays on your device until you choose to send it: with **Share** it goes to the app you pick, and with **Text** it goes to Google Lens.
+
+## Google Lens (the Text button)
+
+When you tap **Text** on a captured snapshot, the App gives that one image to the Google app on your device. The Google app opens it in Google Lens, where you can copy, translate or listen to the text. From that point, Google handles the image under the [Google Privacy Policy](https://policies.google.com/privacy). The App sends an image to Google only when you tap **Text**. The App itself has no internet access.
 
 ## Data Collection
 
@@ -28,7 +32,7 @@ The App stores a small amount of user preferences (zoom level, exposure, torch s
 
 ## Third-Party Services
 
-The App does **not** integrate with any third-party services, APIs, or cloud infrastructure.
+The App contains no third-party code and connects to no server. An image leaves the App only when you tap **Share** or **Text** (see above).
 
 ## Children's Privacy
 

@@ -41,6 +41,9 @@ Switch between five visual modes to improve readability:
 📸 FREEZE & CAPTURE
 Tap the capture button to freeze the live view. Pinch to zoom on the frozen image, then save it to your gallery or share it directly.
 
+📝 COPY TEXT
+Freeze the view and tap Text. Google Lens opens with your picture, so you can copy the words, translate them or hear them read aloud. Needs the Google app.
+
 ☀️ BRIGHTNESS CONTROL
 Adjust exposure compensation to brighten or darken the view beyond what your camera does automatically.
 
@@ -55,12 +58,12 @@ Turn your entire screen bright white at maximum brightness — a handy flashligh
 • Home screen widget — one tap to open
 
 🛡️ PRIVACY FIRST
-No accounts. No analytics. No ads. No internet permission. Your camera feed is processed entirely on-device and never leaves your phone.
+No accounts. No analytics. No ads. No internet permission. Your camera feed is processed entirely on-device and never leaves your phone. A picture leaves your phone only when you tap Share or Text.
 
 🤖 BUILT WITH AI
 This entire application — code, design, and documentation — was created using AI-assisted development.
 
-Designed for Pixel 10 and devices running Android 14+. Built with Kotlin, Jetpack Compose, Material You, and CameraX.
+Designed for Pixel 10 and devices running Android 15+. Built with Kotlin, Jetpack Compose, Material You, and CameraX.
 ```
 
 ---
