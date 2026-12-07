@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +50,7 @@ import java.util.Locale
 @Composable
 fun SnapshotOverlay(
     bitmap: Bitmap,
+    takenAt: Long,
     onDismiss: () -> Unit,
     onSave: () -> Unit,
     onShare: () -> Unit,
@@ -56,7 +58,8 @@ fun SnapshotOverlay(
 ) {
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
-    var saved by remember { mutableStateOf(false) }
+    var saved by rememberSaveable { mutableStateOf(false) }
+    val capturedAt = remember(takenAt) { SimpleDateFormat("h:mm a", Locale.US).format(Date(takenAt)) }
 
     Box(
         modifier = Modifier
@@ -98,8 +101,9 @@ fun SnapshotOverlay(
                 .align(Alignment.TopEnd)
                 .padding(top = 52.dp, end = 16.dp)
                 .size(44.dp),
+            // Surface and onSurface: a pair that contrasts in both light and dark themes.
             colors = IconButtonDefaults.iconButtonColors(
-                containerColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.6f),
+                containerColor = MaterialTheme.colorScheme.surface,
                 contentColor = MaterialTheme.colorScheme.onSurface,
             ),
         ) {
@@ -118,12 +122,15 @@ fun SnapshotOverlay(
                 .padding(start = 16.dp, end = 16.dp, bottom = 40.dp),
         ) {
             Text(
-                text = "Captured at ${SimpleDateFormat("h:mm a", Locale.US).format(Date())}",
+                text = "Captured at $capturedAt",
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
             )
 
-            // A filled background keeps the outlined buttons readable on a light photo.
+            // A filled background keeps the outlined buttons readable on any photo.
             val outlinedOnPhoto = ButtonDefaults.outlinedButtonColors(
                 containerColor = MaterialTheme.colorScheme.surface,
             )

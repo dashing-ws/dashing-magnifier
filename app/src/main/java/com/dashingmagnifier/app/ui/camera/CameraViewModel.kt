@@ -23,6 +23,8 @@ data class CameraUiState(
     val lensFacing: Int = CameraSelector.LENS_FACING_BACK,
     val isFocusLocked: Boolean = false,
     val snapshotBitmap: Bitmap? = null,
+    /** When the snapshot was taken (epoch ms). Kept here so a recreated screen shows the same time. */
+    val snapshotTakenAt: Long = 0L,
     val isCameraPermissionGranted: Boolean = false,
 )
 
@@ -150,7 +152,9 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun setSnapshot(bitmap: Bitmap?) {
-        _uiState.update { it.copy(snapshotBitmap = bitmap) }
+        _uiState.update {
+            it.copy(snapshotBitmap = bitmap, snapshotTakenAt = System.currentTimeMillis())
+        }
     }
 
     fun dismissSnapshot() {

@@ -2,7 +2,6 @@ package com.dashingmagnifier.app.util
 
 import android.content.ContentValues
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Environment
@@ -11,6 +10,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/** Saves snapshots to the gallery. Sending one elsewhere is SnapshotSharing. */
 object MediaStoreHelper {
 
     fun saveBitmap(context: Context, bitmap: Bitmap): Uri? {
@@ -35,15 +35,5 @@ object MediaStoreHelper {
         }
 
         return uri
-    }
-
-    fun shareBitmap(context: Context, bitmap: Bitmap) {
-        val uri = saveBitmap(context, bitmap) ?: return
-        val shareIntent = Intent(Intent.ACTION_SEND).apply {
-            type = "image/jpeg"
-            putExtra(Intent.EXTRA_STREAM, uri)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-        context.startActivity(Intent.createChooser(shareIntent, "Share snapshot"))
     }
 }

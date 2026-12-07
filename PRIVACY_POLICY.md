@@ -10,7 +10,7 @@ Dashing Magnifier ("the App") is a free, open-source magnifier utility for Andro
 
 The App requires access to your device's camera solely to provide live magnification functionality. Camera frames are processed entirely on-device in real time and are **never** recorded, stored, uploaded, or transmitted to any server.
 
-When you use the Capture feature, a snapshot is saved **locally** to your device's photo gallery (via Android MediaStore). This image stays on your device until you choose to send it: with **Share** it goes to the app you pick, and with **Text** it goes to Google Lens.
+When you tap **Save** on a captured snapshot, it is saved **locally** to your device's photo gallery (via Android MediaStore). A snapshot stays on your device until you choose to send it: with **Share** it goes to the app you pick, and with **Text** it goes to Google Lens.
 
 ## Google Lens (the Text button)
 
@@ -30,9 +30,11 @@ The App does **not**:
 
 The App stores a small amount of user preferences (zoom level, exposure, torch state) locally on-device using Android SharedPreferences. This data is private to the App, never leaves the device, and is deleted when the App is uninstalled.
 
+When you send a snapshot with **Share** or **Text**, the App writes a copy to its private cache so that the other app can read it. Each time you send a new snapshot, the App deletes copies older than one hour. Android can also clear this cache at any time.
+
 ## Third-Party Services
 
-The App contains no third-party code and connects to no server. An image leaves the App only when you tap **Share** or **Text** (see above).
+The App connects to no server and uses no third-party service. An image leaves the App only when you tap **Share** or **Text** (see above).
 
 ## Children's Privacy
 
@@ -44,4 +46,4 @@ If this privacy policy is updated, the revised version will be posted in this re
 
 ## Contact
 
-If you have questions about this privacy policy, please open an issue in the [GitHub repository](https://github.com/anthropics/dashing-magnifier).
+If you have questions about this privacy policy, please open an issue in the [GitHub repository](https://github.com/dashing-ws/dashing-magnifier).

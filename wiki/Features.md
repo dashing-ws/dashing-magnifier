@@ -48,19 +48,24 @@ Dedicated **FAB** (floating action button) at the center of the toolbar. Uses `I
 When `snapshotBitmap` is non-null, a full-screen overlay displays the frozen image. Features:
 - **Pinch-to-zoom** — independent of the camera zoom; uses `graphicsLayer` scale/translate
 - **Dismiss (✕)** — top-right close button, returns to live camera
-- **Save** — writes JPEG to `Pictures/DashingMagnifier/` via `MediaStore`
-- **Share** — saves then launches `ACTION_SEND` share sheet
+- **Save** — writes JPEG to `Pictures/DashingMagnifier/` via `MediaStore`. This is the one button
+  that puts a snapshot in the gallery.
+- **Share** — launches the `ACTION_SEND` share sheet
 - **Text** — opens the snapshot in Google Lens, where the person can select and copy the text,
   translate it or hear it read aloud. Android gives apps no text recognition of its own, so the
-  app sends the image to the Google app (`ACTION_SEND` with `setPackage`), which opens Lens. The
-  JPEG goes through the app cache and a `FileProvider`, so it stays out of the gallery. When the
-  Google app is missing or turned off, the share sheet opens instead. The app itself still has no
-  internet permission.
+  app sends the image to the Google app (`ACTION_SEND` with `setPackage`), which opens Lens. When
+  the Google app is missing or turned off, the share sheet opens instead. The app itself still has
+  no internet permission.
 
-The buttons sit in a `FlowRow`: with large text they wrap to a second line. Share and Text have a
-filled background so they stay readable on a light photo.
+Share and Text write the JPEG to `cache/shared/` and hand it over through a `FileProvider`. Each
+send deletes copies older than one hour; the receiving app may read the file a while later, for
+example an upload that waits for the network.
 
-**Files:** `SnapshotOverlay.kt`, `MediaStoreHelper.kt`, `GoogleLens.kt`
+The buttons sit in a `FlowRow`: with large text they wrap to a second line. The buttons, the close
+button and the "Captured at" time sit on the theme's `surface` color, so they stay readable on any
+photo in both light and dark themes.
+
+**Files:** `SnapshotOverlay.kt`, `MediaStoreHelper.kt`, `SnapshotSharing.kt`
 
 ---
 

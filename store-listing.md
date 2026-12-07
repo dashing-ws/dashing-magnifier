@@ -81,9 +81,9 @@ Designed for Pixel 10 and devices running Android 15+. Built with Kotlin, Jetpac
 
 | Field           | Value                                |
 |-----------------|--------------------------------------|
-| **Website**     | https://github.com/<your-username>/dashing-magnifier |
+| **Website**     | https://github.com/dashing-ws/dashing-magnifier |
 | **Email**       | *(your developer email)*             |
-| **Privacy policy URL** | https://github.com/<your-username>/dashing-magnifier/blob/main/PRIVACY_POLICY.md |
+| **Privacy policy URL** | https://github.com/dashing-ws/dashing-magnifier/blob/main/PRIVACY_POLICY.md |
 
 ---
 

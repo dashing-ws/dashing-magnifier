@@ -68,8 +68,8 @@ import com.dashingmagnifier.app.ui.components.ToolbarIconButton
 import com.dashingmagnifier.app.ui.components.ToolbarToggleButton
 import com.dashingmagnifier.app.ui.components.ZoomSlider
 import com.dashingmagnifier.app.ui.snapshot.SnapshotOverlay
-import com.dashingmagnifier.app.util.GoogleLens
 import com.dashingmagnifier.app.util.MediaStoreHelper
+import com.dashingmagnifier.app.util.SnapshotSharing
 import java.util.concurrent.Executors
 import kotlinx.coroutines.launch
 
@@ -136,6 +136,7 @@ fun CameraScreen(
     if (uiState.snapshotBitmap != null) {
         SnapshotOverlay(
             bitmap = uiState.snapshotBitmap!!,
+            takenAt = uiState.snapshotTakenAt,
             onDismiss = {
                 view.performHapticFeedback(HapticFeedbackConstants.REJECT)
                 viewModel.dismissSnapshot()
@@ -145,11 +146,12 @@ fun CameraScreen(
                 MediaStoreHelper.saveBitmap(context, uiState.snapshotBitmap!!)
             },
             onShare = {
-                MediaStoreHelper.shareBitmap(context, uiState.snapshotBitmap!!)
+                val snapshot = uiState.snapshotBitmap!!
+                scope.launch { SnapshotSharing.share(context, snapshot) }
             },
             onFindText = {
                 val snapshot = uiState.snapshotBitmap!!
-                scope.launch { GoogleLens.open(context, snapshot) }
+                scope.launch { SnapshotSharing.openInGoogleLens(context, snapshot) }
             },
         )
         return

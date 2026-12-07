@@ -35,7 +35,7 @@ dashing-magnifier/
         │   ├── values/
         │   │   └── strings.xml
         │   └── xml/
-        │       ├── file_paths.xml             ← FileProvider paths for Google Lens
+        │       ├── file_paths.xml             ← FileProvider paths for Share and Text
         │       └── magnifier_widget_info.xml  ← Widget metadata
         └── java/com/dashingmagnifier/app/
             ├── DashingMagnifierApp.kt   ← Application subclass
@@ -61,8 +61,8 @@ dashing-magnifier/
             │       ├── ZoomScale.kt         ← Track position ↔ zoom ratio curve
             │       └── BrightnessSlider.kt  ← Exposure control slider
             ├── util/
-            │   ├── GoogleLens.kt        ← Hands a snapshot to Google Lens
-            │   └── MediaStoreHelper.kt  ← Save/share bitmap to gallery
+            │   ├── MediaStoreHelper.kt  ← Save bitmap to gallery
+            │   └── SnapshotSharing.kt   ← Share sheet and Google Lens
             ├── service/
             │   └── MagnifierTileService.kt  ← Quick Settings tile
             └── widget/
@@ -92,8 +92,8 @@ dashing-magnifier/
 
 | File | Purpose |
 |------|---------|
-| `GoogleLens.kt` | Writes a snapshot to the cache and opens it in Google Lens; share sheet when the Google app is missing |
-| `MediaStoreHelper.kt` | Saves bitmaps to `Pictures/DashingMagnifier/`, creates share intents |
+| `MediaStoreHelper.kt` | Saves bitmaps to `Pictures/DashingMagnifier/` |
+| `SnapshotSharing.kt` | Sends a snapshot through the cache and a `FileProvider`: to the share sheet (Share) or to Google Lens (Text, share sheet when the Google app is missing) |
 
 ### System Integration (`service/`, `widget/`)
 

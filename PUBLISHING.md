@@ -84,10 +84,10 @@ Go to **Policy → App content → Content rating**:
 Go to **Policy → App content → Privacy policy**:
 
 ```
-https://github.com/<your-username>/dashing-magnifier/blob/main/PRIVACY_POLICY.md
+https://github.com/dashing-ws/dashing-magnifier/blob/main/PRIVACY_POLICY.md
 ```
 
-Replace `<your-username>` with your actual GitHub username.
+Play reads the policy from `main`, so a policy change goes live when it is merged there.
 
 ## 8. Target Audience & Ads
 
@@ -205,7 +205,8 @@ require it to) without opting the app in to new runtime behavior.
 
 ```
 • New Text button on a frozen picture: it opens Google Lens, where you can copy the words, translate them or hear them read aloud
-• Buttons on a frozen picture are easier to read on a light photo and fit on the screen with large text
+• Share sends the picture without saving a copy to your gallery. Tap Save to keep it
+• Buttons, the close button and the time on a frozen picture are easier to read on a light photo, and the buttons fit on the screen with large text
 ```
 
 ---
