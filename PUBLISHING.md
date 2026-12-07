@@ -152,6 +152,9 @@ For an already-published app, most of the above is one-time setup. An update is:
 2. `./gradlew bundleRelease`
 3. Play Console → **Release → Production → Create new release** → upload the new `.aab`.
 4. Add release notes → **Review release** → **Start rollout**.
+5. **Releases overview** → check every track: internal, closed and open testing. Each one should
+   hold the new build or be paused. Play checks the target API level of every build that is still
+   active in any track (see below).
 
 ### Target API level requirement
 
@@ -171,6 +174,12 @@ published policy; later rows follow the established annual pattern.
 | Aug 31, 2028 | 38 (Android 18)        | **next action required** |
 
 1.0.1 targets 37, the newest stable API, which is the furthest ahead it is possible to get.
+
+Play checks every build that is still active in any track, testing tracks too. In December 2026
+Play still showed "App must target Android 16 (API level 36)" with "highest non-compliant target
+API level: 35", although every release from 1.0.1 on targets 37. The only build with target 35 is
+1.0.0 (versionCode 1), so it was still active in a track. Raising `targetSdk` does nothing for
+this warning. The fix is in Play Console: put the new build in that track, or pause the track.
 
 Missing a deadline does **not** remove the app. It stops being discoverable to new users on
 devices running Android newer than its `targetSdk`; existing users keep the app, can
