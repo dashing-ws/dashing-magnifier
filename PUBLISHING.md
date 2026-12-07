@@ -174,8 +174,10 @@ replaces whatever the track held, so it also clears an old build out of a testin
 `PLAY_JSON_KEY_PATH`. It is the Dashing Crypto service account,
 `play-store-prepare@dashing-crypto-store.iam.gserviceaccount.com`. Play Console grants it each app
 separately: **Users and permissions** → that account → **App permissions** → **Add app** →
-Dashing Magnifier → *View app information*, *Release to production, exclude devices, and use Play
-App Signing*, *Manage store presence*. The key can publish to production. It never goes into a
+Dashing Magnifier → *View app information*, *Release apps to testing tracks*, *Release to
+production, exclude devices, and use Play App Signing*, *Manage store presence*. Without *Release
+apps to testing tracks*, a release to internal or closed testing fails at the end with "The caller
+does not have permission" and Play keeps nothing. The key can publish to production. It never goes into a
 repository, a chat or CI.
 
 **Claude Code.** The two commands need allow rules that only Eugene can add, in
