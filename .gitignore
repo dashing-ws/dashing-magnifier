@@ -12,3 +12,9 @@
 keystore.properties
 *.jks
 *.keystore
+
+# fastlane run output
+fastlane/report.xml
+fastlane/README.md
+# Claude Code settings for this Mac only
+.claude/settings.local.json

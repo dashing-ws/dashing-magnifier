@@ -156,6 +156,32 @@ For an already-published app, most of the above is one-time setup. An update is:
    hold the new build or be paused. Play checks the target API level of every build that is still
    active in any track (see below).
 
+### Publishing from this Mac (fastlane)
+
+Claude can check and ship releases itself through the Google Play Developer API.
+
+```bash
+fastlane tracks                                  # every track and what it holds; changes nothing
+fastlane release version:1.2.0 track:internal    # the .aab onto a track (uploads it if Play lacks it)
+fastlane release version:1.2.0 track:production  # the same, for everyone, after Google's review
+```
+
+`release` reads the version code from `app/build.gradle.kts` (check out the release commit
+first), the `.aab` from `release/`, and the notes from "Release notes for <version>" below. It
+replaces whatever the track held, so it also clears an old build out of a testing track.
+
+**Key.** `~/.config/dashing-magnifier/store.env` (outside the repository) names the key file in
+`PLAY_JSON_KEY_PATH`. It is the Dashing Crypto service account,
+`play-store-prepare@dashing-crypto-store.iam.gserviceaccount.com`. Play Console grants it each app
+separately: **Users and permissions** → that account → **App permissions** → **Add app** →
+Dashing Magnifier → *View app information*, *Release to production, exclude devices, and use Play
+App Signing*, *Manage store presence*. The key can publish to production. It never goes into a
+repository, a chat or CI.
+
+**Claude Code.** The two commands need allow rules that only Eugene can add, in
+`.claude/settings.local.json` (gitignored): `Bash(fastlane tracks)` and
+`Bash(fastlane release *)`.
+
 ### Target API level requirement
 
 Google Play raises the minimum `targetSdk` every year. Missing the deadline means you can

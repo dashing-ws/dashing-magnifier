@@ -1,0 +1,133 @@
+# Google Play calls for Dashing Magnifier. See PUBLISHING.md, "Publishing from this Mac".
+#
+#   fastlane tracks                                  # every track and what it holds; changes nothing
+#   fastlane release version:1.2.0 track:internal    # the .aab onto a track (uploads it if Play lacks it)
+#   fastlane release version:1.2.0 track:production  # the same, for everyone, after Google's review
+#
+# Options for release: status:completed (default) | draft | inProgress with fraction:0.2
+#
+# The key stays outside the repository: ~/.config/dashing-magnifier/store.env names it
+# (PLAY_JSON_KEY_PATH=...). It can publish to production.
+
+opt_out_usage
+skip_docs
+
+PACKAGE = "com.dashingmagnifier.app"
+ROOT = File.expand_path("..", FastlaneCore::FastlaneFolder.path)
+STORE_ENV = File.expand_path("~/.config/dashing-magnifier/store.env")
+NOTES_LANGUAGE = "en-US"
+NOTES_LIMIT = 500
+
+def json_key_path
+  UI.user_error!("Missing #{STORE_ENV} (see PUBLISHING.md)") unless File.exist?(STORE_ENV)
+  line = File.readlines(STORE_ENV).map(&:strip).find { |l| l.start_with?("PLAY_JSON_KEY_PATH=") }
+  UI.user_error!("#{STORE_ENV} lacks PLAY_JSON_KEY_PATH") unless line
+  path = File.expand_path(line.split("=", 2)[1])
+  UI.user_error!("Key file #{path} is missing") unless File.exist?(path)
+  path
+end
+
+def play_client
+  require "supply"
+  Supply.config = FastlaneCore::Configuration.create(
+    Supply::Options.available_options,
+    package_name: PACKAGE,
+    json_key: json_key_path,
+    track: "production"
+  )
+  Supply::Client.make_from_config
+end
+
+# versionCode for a versionName, from the build file at this checkout. Each release commit
+# carries its own .aab, so the two agree when the right commit is checked out.
+def version_code_for(version)
+  gradle = File.read(File.join(ROOT, "app", "build.gradle.kts"))
+  name = gradle[/versionName\s*=\s*"([^"]+)"/, 1]
+  code = gradle[/versionCode\s*=\s*(\d+)/, 1]
+  unless name == version
+    UI.user_error!("app/build.gradle.kts is at #{name} (#{code}); check out the #{version} commit first")
+  end
+  code.to_i
+end
+
+# The block under "### Release notes for <version>" in PUBLISHING.md.
+def release_notes_for(version)
+  text = File.read(File.join(ROOT, "PUBLISHING.md"))
+  notes = text[/^### Release notes for #{Regexp.escape(version)}\s*\n+```\n(.*?)\n```/m, 1]
+  UI.user_error!("PUBLISHING.md has no release notes for #{version}") unless notes
+  if notes.length > NOTES_LIMIT
+    UI.user_error!("Release notes for #{version} are #{notes.length} characters; Play allows #{NOTES_LIMIT}")
+  end
+  notes
+end
+
+def describe_release(r)
+  fraction = r.user_fraction ? " at #{(r.user_fraction * 100).round}%" : ""
+  "#{r.name || '(no name)'}: #{r.status}#{fraction}, version codes #{(r.version_codes || []).join(', ')}"
+end
+
+desc "Every track and what it holds. Changes nothing."
+lane :tracks do
+  client = play_client
+  client.begin_edit(package_name: PACKAGE)
+  begin
+    UI.message("Bundles (.aab) on Play: #{client.aab_version_codes.map(&:to_i).sort.join(', ')}")
+    UI.message("APKs on Play: #{client.apks_version_codes.map(&:to_i).sort.join(', ')}")
+    client.tracks.sort_by(&:track).each do |t|
+      releases = t.releases || []
+      if releases.empty?
+        UI.message("#{t.track}: empty")
+      else
+        releases.each { |r| UI.message("#{t.track}: #{describe_release(r)}") }
+      end
+    end
+  ensure
+    client.abort_current_edit
+  end
+end
+
+desc "Put a release's .aab on a track, with its notes from PUBLISHING.md."
+lane :release do |o|
+  version = o[:version] or UI.user_error!("Pass version:, for example version:1.2.0")
+  track = o[:track] or UI.user_error!("Pass track:, for example track:internal")
+  status = o[:status] || "completed"
+  unless %w[completed draft inProgress].include?(status)
+    UI.user_error!("status: must be completed, draft or inProgress")
+  end
+
+  code = version_code_for(version)
+  notes = release_notes_for(version)
+  aab = File.join(ROOT, "release", "dashing-magnifier-v#{version}.aab")
+  UI.user_error!("Missing #{aab}") unless File.exist?(aab)
+
+  client = play_client
+  client.begin_edit(package_name: PACKAGE)
+  committed = false
+  begin
+    if client.aab_version_codes.map(&:to_i).include?(code)
+      UI.message("Play already has version code #{code}; not uploading the .aab again")
+    else
+      UI.message("Uploading #{File.basename(aab)} ...")
+      uploaded = client.upload_bundle(aab).to_i
+      UI.user_error!("Play read version code #{uploaded} from the .aab, expected #{code}") unless uploaded == code
+    end
+
+    release = AndroidPublisher::TrackRelease.new(
+      name: "#{version} (#{code})",
+      status: status,
+      version_codes: [code.to_s],
+      release_notes: [AndroidPublisher::LocalizedText.new(language: NOTES_LANGUAGE, text: notes)]
+    )
+    if status == "inProgress"
+      fraction = o[:fraction].to_f
+      UI.user_error!("inProgress needs fraction:, between 0 and 1") unless fraction > 0 && fraction < 1
+      release.user_fraction = fraction
+    end
+    client.update_track(track, AndroidPublisher::Track.new(track: track, releases: [release]))
+    client.commit_current_edit!
+    committed = true
+    UI.success("#{track}: #{version} (#{code}) #{status}")
+  ensure
+    client.abort_current_edit unless committed
+  end
+end
